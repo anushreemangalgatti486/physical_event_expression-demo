@@ -3,6 +3,8 @@ import cors from "cors";
 import express from "express";
 import { createServer } from "http";
 import { WebSocketServer } from "ws";
+import path from "path";
+import { fileURLToPath } from "url";
 import { initializeDatabase, getDatabaseStatus } from "./config/database.js";
 import authRoutes from "./routes/authRoutes.js";
 import publicRoutes from "./routes/publicRoutes.js";
@@ -26,6 +28,17 @@ app.use("/api/admin", adminRoutes);
 
 app.get("/api/database-status", (_req, res) => {
   res.json(getDatabaseStatus());
+});
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const distPath = path.join(__dirname, "../../frontend/dist");
+
+app.use(express.static(distPath));
+
+app.get("*", (req, res, next) => {
+  if (req.path.startsWith("/api")) return next();
+  res.sendFile(path.join(distPath, "index.html"));
 });
 
 app.use((err, _req, res, _next) => {
